@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="build" content="2026-12-14.1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>GODZILLA: Rise of the King</title>
+<style>
+:root{color-scheme:dark;--red:#ff3b32;--gold:#ffc56d;--cyan:#74e8ff}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05080e;color:#f5f7fb;font-family:Arial,Helvetica,sans-serif}
+body{display:grid;place-items:center}
+#app{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw);aspect-ratio:16/9;background:#07101b;overflow:hidden;isolation:isolate}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.58) 100%);z-index:2}
+.topbar{position:absolute;z-index:5;top:3.2%;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(8px,1vw,13px);color:#d7e3ef;text-shadow:0 2px 8px #000}
+#chapter{font-weight:700;color:#fff}
+#timer{font-variant-numeric:tabular-nums;color:#b8c8d8}
+.bottom{position:absolute;z-index:5;left:4%;right:4%;bottom:4%;display:flex;align-items:end;justify-content:space-between;gap:14px}
+.caption{max-width:75%;font-size:clamp(12px,1.6vw,21px);line-height:1.4;text-shadow:0 2px 8px #000,0 0 18px #000;min-height:2.8em}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{font:700 clamp(10px,1.05vw,14px) Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(8,15,25,.82);border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:11px 15px;cursor:pointer;backdrop-filter:blur(8px)}
+button:hover,button:focus-visible{border-color:var(--gold);background:rgba(72,24,22,.9);outline:none}
+button.primary{background:linear-gradient(135deg,#a51e25,#e84a31);border-color:#ff9b72}
+button:disabled{opacity:.5;cursor:wait}
+#progress{position:absolute;z-index:6;left:0;right:0;bottom:0;height:4px;background:#263342}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#e33a31,#ffbf73);transition:width .15s linear}
+.overlay{position:absolute;z-index:10;inset:0;display:grid;place-items:center;padding:5%;background:linear-gradient(120deg,rgba(2,6,12,.88),rgba(8,15,25,.66));text-align:center}
+.panel{width:min(760px,92%);padding:clamp(18px,4vw,48px);background:rgba(5,10,18,.78);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 80px #0008;backdrop-filter:blur(10px)}
+.kicker{color:var(--gold);letter-spacing:.35em;text-transform:uppercase;font-size:clamp(9px,1vw,13px);font-weight:bold}
+h1{font-size:clamp(30px,6.4vw,78px);line-height:.92;letter-spacing:-.045em;margin:16px 0 12px;text-transform:uppercase;text-shadow:0 5px 24px #000}
+h1 span{color:#ff5545}
+.subtitle{color:#c6d3df;line-height:1.55;font-size:clamp(12px,1.35vw,17px);max-width:620px;margin:0 auto 24px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.choice{min-height:105px;text-align:left;padding:18px;border-color:#6e7d8b;line-height:1.45}
+.choice strong{display:block;color:var(--gold);margin-bottom:6px}
+.small{font-size:11px;color:#9eafbf;letter-spacing:.08em;margin-top:16px}
+#soundState{color:#9fb4c8}
+.hidden{display:none!important}
+@media(max-width:600px){.bottom{bottom:6%;align-items:end}.caption{max-width:68%}.controls button{padding:8px}.choice-grid{grid-template-columns:1fr}.choice{min-height:70px}.panel{max-height:90%;overflow:auto}}
+</style>
+</head>
+<body>
+<div id="app">
+ <canvas id="screen" width="1600" height="900" aria-label="Animated Godzilla movie"></canvas>
+ <div class="vignette"></div>
+ <div class="topbar"><div id="chapter">GODZILLA • RISE OF THE KING</div><div id="timer">00:00 / 03:10</div></div>
+ <div class="bottom">
+  <div class="caption" id="caption">A new legend is about to rise.</div>
+  <div class="controls"><button id="pauseBtn" class="hidden">Pause</button><button id="soundBtn">Sound: On</button></div>
+ </div>
+ <div id="progress"><div id="bar"></div></div>
+ <section id="title" class="overlay">
+  <div class="panel">
+   <div class="kicker">An interactive animated short film</div>
+   <h1>GODZILLA<br><span>RISE OF THE KING</span></h1>
+   <p class="subtitle">A mysterious signal awakens beneath the Pacific. When an ancient titan rises, humanity must decide whether to fear the King of the Monsters—or trust him.</p>
+   <div class="actions"><button id="startBtn" class="primary">Begin movie</button><button id="creditsBtn">Credits</button></div>
+   <div class="small">Approx. 3–4 minutes • Two choices • Two endings<br><span id="buildLabel"></span></div>
+  </div>
+ </section>
+ <section id="choice" class="overlay hidden">
+  <div class="panel">
+   <div class="kicker" id="choiceKicker">The decision</div>
+   <h1 id="choiceTitle">What should humanity do?</h1>
+   <p class="subtitle" id="choiceText">Your choice will shape what happens next.</p>
+   <div class="choice-grid" id="choiceButtons"></div>
+   <div class="small">The movie pauses while you decide.</div>
+  </div>
+ </section>
+ <section id="end" class="overlay hidden">
+  <div class="panel">
+   <div class="kicker">The end</div>
+   <h1 id="endTitle">THE KING RETURNS</h1>
+   <p class="subtitle" id="endText"></p>
+   <div class="actions"><button id="restartBtn" class="primary">Watch again</button><button id="endCreditsBtn">Credits</button></div>
+   <div class="small">GODZILLA: RISE OF THE KING</div>
+  </div>
+ </section>
+ <section id="credits" class="overlay hidden">
+  <div class="panel">
+   <div class="kicker">End credits</div><h1>THE KING<br><span>OF THE MONSTERS</span></h1>
+   <p class="subtitle">A student interactive movie concept<br>Story, direction & animation: Original project<br>Visuals: Original canvas animation<br>Sound: Procedurally generated score and effects<br>Built with HTML, CSS & JavaScript for GitHub Pages</p>
+   <div class="actions"><button id="backBtn" class="primary">Back</button></div>
+  </div>
+ </section>
+</div>
+<script>
+(() => {
+"use strict";
+const BUILD = document.querySelector('meta[name="build"]').content;
+const $ = id => document.getElementById(id);
+const canvas=$("screen"),ctx=canvas.getContext("2d");
+const W=1600,H=900;
+$("buildLabel").textContent="BUILD "+BUILD;
+let mode="title",elapsed=0,last=0,raf=0,paused=false,muted=false,audio=null,choices={trust:null,final:null},sceneIndex=0;
+const TOTAL=190;
+const scenes=[
+ {name:"THE AWAKENING",start:0,duration:28,lines:["PACIFIC OCEAN. 2:17 A.M.","A pulse of red light flickers beneath the waves.","Deep below, something ancient opens its eyes."]},
+ {name:"THE ARRIVAL",start:28,duration:30,lines:["The ocean begins to move.","A colossal silhouette rises through the storm.","The King of the Monsters has returned."]},
+ {name:"CITY IN DANGER",start:58,duration:32,lines:["Coastal alarms echo across the city.","Godzilla moves toward the shoreline.","Is he here to destroy—or to warn us?"]},
+ {name:"THE REAL THREAT",start:90,duration:30,lines:["A second signal tears through the clouds.","A strange creature emerges from the harbor.","Godzilla turns. The true danger is finally revealed."]},
+ {name:"THE FINAL DECISION",start:120,duration:32,lines:["The city’s power grid begins to fail.","Godzilla’s dorsal plates burn red.","Humanity has one final choice."]},
+ {name:"THE LAST ROAR",start:152,duration:38,lines:["The storm begins to clear.","The fate of the city is decided.","The ocean falls silent once more."]}
+];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const smooth=t=>t*t*(3-2*t);
+function rng(n){let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function roundRect(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill)ctx.fill()}
+function drawSky(t,red=false){
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,red?"#180d1c":"#071426");g.addColorStop(.55,red?"#4b2028":"#18384a");g.addColorStop(1,"#09121d");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ let glow=ctx.createRadialGradient(1120,360,20,1120,360,600);glow.addColorStop(0,red?"rgba(255,64,43,.36)":"rgba(91,178,208,.25)");glow.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<100;i++){let x=rng(i+2)*W,y=(rng(i+5)*440+((t*4+i*7)%440))%440;ctx.fillStyle=`rgba(220,235,255,${.15+rng(i)*.45})`;ctx.fillRect(x,y,2,2)}
+}
+function drawOcean(t){
+ ctx.fillStyle="#071a28";ctx.beginPath();ctx.moveTo(0,570);for(let x=0;x<=W;x+=30){let y=570+Math.sin(x*.013+t*1.3)*15+Math.sin(x*.026-t)*8;ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ for(let i=0;i<50;i++){let x=(i*83+t*50)%W,y=600+(i%8)*33+Math.sin(t*2+i)*9;ctx.strokeStyle=`rgba(111,190,211,${.08+(i%4)*.025})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+40+(i%5)*9,y);ctx.stroke()}
+}
+function drawCity(t,damage=false){
+ for(let i=0;i<36;i++){let x=i*48-20,w=30+(i%4)*7,h=100+(rng(i+3)*220);let y=600-h;ctx.fillStyle=damage&&i%7===0?"#251b22":`rgb(${10+i%3*4},${22+i%4*4},${37+i%5*4})`;ctx.fillRect(x,y,w,h);
+  ctx.fillStyle="#f5b96a";for(let r=0;r<Math.floor(h/23);r++)for(let c=0;c<2;c++)if(rng(i*9+r*3+c)>.43){ctx.globalAlpha=.35+.25*Math.sin(t*2+i+r);ctx.fillRect(x+6+c*12,y+10+r*20,5,8)}ctx.globalAlpha=1;
+ }
+}
+function pathMonster(x,y,s,t,red=false){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ // tail
+ ctx.fillStyle="#111a1d";ctx.beginPath();ctx.moveTo(-45,20);ctx.quadraticCurveTo(-160,40,-260,5+Math.sin(t*2)*15);ctx.quadraticCurveTo(-170,65,-55,55);ctx.closePath();ctx.fill();
+ // legs and torso
+ ctx.fillStyle="#172126";ctx.beginPath();ctx.moveTo(-58,12);ctx.lineTo(-70,110);ctx.lineTo(-110,150);ctx.lineTo(-48,150);ctx.lineTo(-20,112);ctx.lineTo(28,112);ctx.lineTo(58,150);ctx.lineTo(112,150);ctx.lineTo(72,105);ctx.lineTo(62,5);ctx.closePath();ctx.fill();
+ // torso, neck, head
+ ctx.beginPath();ctx.moveTo(-64,15);ctx.quadraticCurveTo(-85,-85,-38,-155);ctx.lineTo(-22,-210);ctx.lineTo(25,-215);ctx.lineTo(45,-155);ctx.quadraticCurveTo(92,-90,60,25);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(-20,-185);ctx.lineTo(-18,-235);ctx.lineTo(28,-245);ctx.lineTo(67,-220);ctx.lineTo(83,-194);ctx.lineTo(42,-177);ctx.closePath();ctx.fill();
+ // jaw
+ ctx.fillStyle="#090f13";ctx.beginPath();ctx.moveTo(40,-193);ctx.lineTo(94,-203);ctx.lineTo(75,-179);ctx.lineTo(38,-178);ctx.fill();
+ // arms
+ ctx.strokeStyle="#172126";ctx.lineWidth=25;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-48,-100);ctx.lineTo(-92,-55);ctx.lineTo(-102,-18);ctx.moveTo(50,-100);ctx.lineTo(88,-55);ctx.lineTo(92,-20);ctx.stroke();
+ // dorsal plates
+ for(let i=0;i<7;i++){let px=-47+i*17,py=-147+i*13;ctx.fillStyle=red?"#ff3b25":"#263b42";ctx.shadowColor=red?"#ff3925":"#75c9d9";ctx.shadowBlur=red?25:8;ctx.beginPath();ctx.moveTo(px,py+35);ctx.lineTo(px+8,py-17-(i%3)*8);ctx.lineTo(px+22,py+30);ctx.closePath();ctx.fill()}ctx.shadowBlur=0;
+ ctx.fillStyle="#ffcf8c";ctx.beginPath();ctx.arc(67,-213,4,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+function drawCreature(t){
+ ctx.save();ctx.translate(1200,550);ctx.scale(1.15,1.15);ctx.fillStyle="#25202b";
+ ctx.beginPath();ctx.moveTo(-130,20);ctx.lineTo(-100,-80);ctx.lineTo(-30,-140);ctx.lineTo(10,-90);ctx.lineTo(70,-155);ctx.lineTo(130,-70);ctx.lineTo(100,30);ctx.lineTo(40,80);ctx.lineTo(-80,75);ctx.closePath();ctx.fill();
+ for(let i=0;i<6;i++){ctx.fillStyle="#f04d57";ctx.beginPath();ctx.arc(-65+i*27,-30+(i%2)*13,5,0,7);ctx.fill()}
+ ctx.restore();
+}
+function drawBeam(t){
+ let pulse=.75+.25*Math.sin(t*15);ctx.save();ctx.globalCompositeOperation="screen";ctx.shadowColor="#ff2a1c";ctx.shadowBlur=55;
+ let g=ctx.createLinearGradient(850,400,1450,350);g.addColorStop(0,"rgba(255,220,120,.95)");g.addColorStop(.35,"rgba(255,60,25,.95)");g.addColorStop(1,"rgba(255,25,18,.05)");
+ ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(850,395);ctx.lineTo(1460,320+12*pulse);ctx.lineTo(1460,390+12*pulse);ctx.lineTo(850,415);ctx.closePath();ctx.fill();ctx.restore();
+}
+function draw(t){
+ ctx.clearRect(0,0,W,H);
+ let s=sceneIndex,red=(s>=4);
+ drawSky(t,red);
+ if(s===0){ // underwater
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#071b2b");g.addColorStop(1,"#02070f");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<18;i++){let x=(i*101+t*18)%W,y=(i*47+t*24)%H;ctx.strokeStyle="rgba(105,198,220,.12)";ctx.beginPath();ctx.arc(x,y,12+(i%5)*8,0,Math.PI*2);ctx.stroke()}
+  let glow=ctx.createRadialGradient(800,670,10,800,670,240+Math.sin(t*2)*20);glow.addColorStop(0,"rgba(255,39,20,.45)");glow.addColorStop(1,"rgba(255,39,20,0)");ctx.fillStyle=glow;ctx.fillRect(500,400,600,500);
+  pathMonster(820,790,.85,t,true);
+ }else{
+  drawOcean(t);
+  if(s>=2)drawCity(t,s>=3);
+  if(s===1){ctx.save();ctx.globalAlpha=.6;pathMonster(850,760,1.65,t,false);ctx.restore();pathMonster(850,720,1.5,t,false)}
+  if(s===2){pathMonster(1120,720,1.28,t,false);ctx.fillStyle="rgba(255,170,90,.14)";ctx.fillRect(0,540,W,100)}
+  if(s===3){pathMonster(420,735,1.25,t,false);drawCreature(t)}
+  if(s===4){pathMonster(660,735,1.35,t,true);drawCreature(t);if(t>10)drawBeam(t)}
+  if(s===5){
+    pathMonster(choices.trust===false?780:850,730,1.3,t,choices.final==="shield");
+    if(choices.trust===false||choices.final==="shield"){drawCreature(t);ctx.fillStyle="rgba(255,70,45,.12)";ctx.fillRect(0,0,W,H)}
+    else {let sun=ctx.createRadialGradient(1150,380,20,1150,380,500);sun.addColorStop(0,"rgba(255,185,115,.38)");sun.addColorStop(1,"rgba(255,185,115,0)");ctx.fillStyle=sun;ctx.fillRect(600,0,1000,800)}
+  }
+ }
+ // cinematic camera drift / scanline
+ let shake=(s===3||s===4)?Math.sin(t*17)*3:1.5;
+ ctx.fillStyle="rgba(0,0,0,.12)";for(let y=0;y<H;y+=5)ctx.fillRect(0,y,W,1);
+ ctx.strokeStyle="rgba(210,235,255,.06)";ctx.lineWidth=2;ctx.strokeRect(20,20,W-40,H-40);
+}
+function sceneAt(t){for(let i=0;i<scenes.length;i++)if(t>=scenes[i].start&&t<scenes[i].start+scenes[i].duration)return i;return 5}
+function captionAt(t,s){let local=t-s.start;let idx=Math.min(2,Math.floor(local/(s.duration/3)));return s.lines[idx]}
+function updateUI(){
+ let s=sceneAt(elapsed);sceneIndex=s;let sc=scenes[s];
+ $("chapter").textContent=sc.name;
+ $("timer").textContent=`${fmt(elapsed)} / 03:10`;
+ $("bar").style.width=(elapsed/TOTAL*100)+"%";
+ $("caption").textContent=captionAt(elapsed,sc);
+}
+function fmt(v){let n=Math.floor(v);return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function loop(now){
+ if(mode!=="playing"||paused)return;
+ if(!last)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;
+ if(elapsed>=TOTAL){elapsed=TOTAL;finish();return}
+ // Pause at two decision points; decision time is excluded from the film runtime.
+ if(elapsed>=120 && choices.trust===null){elapsed=120;updateUI();draw(elapsed);showChoice("trust");return}
+ if(elapsed>=152 && choices.final===null){elapsed=152;updateUI();draw(elapsed);showChoice("final");return}
+ updateUI();draw(elapsed);raf=requestAnimationFrame(loop);
+}
+function startLoop(){mode="playing";paused=false;last=0;$("pauseBtn").classList.remove("hidden");$("pauseBtn").textContent="Pause";$("title").classList.add("hidden");$("end").classList.add("hidden");$("credits").classList.add("hidden");$("choice").classList.add("hidden");playAudio();updateUI();draw(elapsed);raf=requestAnimationFrame(loop)}
+function pauseToggle(){if(mode!=="playing")return;paused=!paused;if(paused){cancelAnimationFrame(raf);$("pauseBtn").textContent="Resume"}else{$("pauseBtn").textContent="Pause";last=0;raf=requestAnimationFrame(loop)}}
+function showChoice(which){
+ mode="choice";paused=false;cancelAnimationFrame(raf);$("pauseBtn").classList.add("hidden");$("choice").classList.remove("hidden");
+ const first=which==="trust";
+ $("choiceKicker").textContent=first?"DECISION ONE":"FINAL DECISION";
+ $("choiceTitle").textContent=first?"Should humanity trust Godzilla?":"How will the city respond?";
+ $("choiceText").textContent=first?"The military is preparing to act. The scientists ask everyone to wait and watch.":"The creature is closing in. One final plan could change the outcome.";
+ const opts=first?[
+  ["TRUST THE KING","Stand down and let Godzilla face the creature.","trust"],
+  ["DEFEND THE CITY","Keep the defense system active and protect the evacuation.","defend"]
+ ]:[
+  ["HELP GODZILLA","Redirect the city's remaining power to guide the people to safety.","help"],
+  ["ACTIVATE THE SHIELD","Use the experimental shield to protect the city, whatever the cost.","shield"]
+ ];
+ $("choiceButtons").innerHTML="";
+ opts.forEach(o=>{let b=document.createElement("button");b.className="choice";b.innerHTML=`<strong>${o[0]}</strong>${o[1]}`;b.onclick=()=>choose(which,o[2]);$("choiceButtons").appendChild(b)});
+}
+function choose(which,value){
+ if(which==="trust")choices.trust=value==="trust";
+ else choices.final=value;
+ $("choice").classList.add("hidden");
+ // Slightly different outcomes alter the pacing and scene visuals.
+ if(which==="trust"){elapsed=120;sceneIndex=4;updateUI();draw(elapsed);startLoop()}
+ else {elapsed=152;sceneIndex=5;updateUI();draw(elapsed);startLoop()}
+}
+function finish(){
+ cancelAnimationFrame(raf);mode="end";$("pauseBtn").classList.add("hidden");$("end").classList.remove("hidden");
+ let heroic=choices.trust===true&&choices.final==="help";
+ if(heroic){$("endTitle").innerHTML="THE KING<br><span>RETURNS</span>";$("endText").textContent="Godzilla drives back the unknown creature. The city survives, and the King turns toward the open sea. For the first time, humanity understands: the monster was protecting the balance of nature."}
+ else{$("endTitle").innerHTML="THE LAST<br><span>ROAR</span>";$("endText").textContent="The shield flashes across the harbor as the storm swallows the shoreline. Godzilla disappears beneath the waves. The city is left standing, but the ocean keeps its secrets—and the cost of fear will not be forgotten."}
+}
+function showCredits(){cancelAnimationFrame(raf);mode="credits";$("title").classList.add("hidden");$("choice").classList.add("hidden");$("end").classList.add("hidden");$("credits").classList.remove("hidden");}
+function returnToTitle(){mode="title";$("credits").classList.add("hidden");$("title").classList.remove("hidden");}
+function resetMovie(){elapsed=0;choices={trust:null,final:null};last=0;mode="title";$("end").classList.add("hidden");$("title").classList.remove("hidden");$("pauseBtn").classList.add("hidden");$("bar").style.width="0%";draw(0)}
+// Simple generated soundtrack and effects. Audio starts only after a user gesture.
+function playAudio(){
+ if(muted)return;
+ try{
+  if(!audio){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC()}
+  if(audio.state==="suspended")audio.resume();
+  if(!audio._music){
+   let master=audio.createGain();master.gain.value=.075;master.connect(audio.destination);audio._master=master;
+   [55,82.41,110].forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type=i===0?"sawtooth":"sine";o.frequency.value=f;g.gain.value=i===0?.22:.1;o.connect(g);g.connect(master);o.start()});
+   audio._music=true;
+  }
+ }catch(e){}
+}
+function soundClick(){
+ if(muted||!audio)return;
+ try{let o=audio.createOscillator(),g=audio.createGain();o.type="triangle";o.frequency.setValueAtTime(180,audio.currentTime);o.frequency.exponentialRampToValueAtTime(65,audio.currentTime+.35);g.gain.setValueAtTime(.16,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.4);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.42)}catch(e){}
+}
+async function checkForNewBuild(){
+ // Fetch a cache-busted copy of the published HTML. Never poll during playback.
+ try{
+  const u=new URL(location.href);u.searchParams.set("_build_check",String(Date.now()));
+  const r=await fetch(u.href,{cache:"no-store",headers:{"Cache-Control":"no-cache"}});
+  if(!r.ok)return;
+  const text=await r.text();const m=text.match(/<meta\s+name=["']build["']\s+content=["']([^"']+)["']/i);
+  if(m&&m[1]!==BUILD&&m[1]>BUILD){
+   let already=false;try{already=sessionStorage.getItem("godzilla_build_reload")==m[1]}catch(e){}
+   if(!already){try{sessionStorage.setItem("godzilla_build_reload",m[1])}catch(e){};const next=new URL(location.href);next.searchParams.set("_v",m[1]);location.replace(next.href)}
+  }
+ }catch(e){/* Offline or school network restrictions: continue with the loaded version. */}
+}
+async function checkedStart(){
+ const b=$("startBtn");b.disabled=true;b.textContent="Checking version…";
+ await checkForNewBuild();b.disabled=false;b.textContent="Begin movie";
+ if(mode==="title"){elapsed=0;choices={trust:null,final:null};startLoop()}
+}
+async function checkedRestart(){
+ const b=$("restartBtn");b.disabled=true;b.textContent="Checking version…";
+ await checkForNewBuild();b.disabled=false;b.textContent="Watch again";
+ resetMovie();await checkedStart();
+}
+$("startBtn").addEventListener("click",()=>{soundClick();checkedStart()});
+$("restartBtn").addEventListener("click",()=>{soundClick();checkedRestart()});
+$("pauseBtn").addEventListener("click",()=>{soundClick();pauseToggle()});
+$("soundBtn").addEventListener("click",()=>{muted=!muted;$("soundBtn").textContent=muted?"Sound: Off":"Sound: On";if(!muted)playAudio()});
+$("creditsBtn").addEventListener("click",showCredits);$("endCreditsBtn").addEventListener("click",showCredits);$("backBtn").addEventListener("click",returnToTitle);
+$("buildLabel").textContent="BUILD "+BUILD+" • VERSION CHECK ON LOAD";
+draw(0);
+checkForNewBuild(); // One check when the page loads; no periodic checks during playback.
+})();
+</script>
+</body>
+</html>
